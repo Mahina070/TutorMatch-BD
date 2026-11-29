@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Subject extends Model
 {
@@ -15,8 +14,8 @@ class Subject extends Model
         return $this->belongsToMany(TutorProfile::class);
     }
 
-    public function requirements(): HasMany
+    public function requirements(): BelongsToMany
     {
-        return $this->hasMany(TuitionRequirement::class);
+        return $this->belongsToMany(TuitionRequirement::class, 'subject_tuition_requirement');
     }
 }

@@ -112,7 +112,7 @@ class SampleDataSeeder extends Seeder
                 'phone' => '0181' . random_int(1000000, 9999999),
                 'area_id' => Area::where('name', $area)->value('id'), 'preferred_times' => $times,
             ]);
-            $created[] = TuitionRequirement::updateOrCreate(
+            $requirement = TuitionRequirement::updateOrCreate(
                 ['user_id' => $student->id, 'subject_id' => Subject::where('name', $subject)->value('id')],
                 [
                     'grade_level_id' => GradeLevel::where('name', $class)->value('id'),
@@ -121,6 +121,8 @@ class SampleDataSeeder extends Seeder
                     'teaching_mode' => 'Home tuition', 'notes' => $notes, 'status' => 'active',
                 ]
             );
+            $requirement->subjects()->sync([$requirement->subject_id]);
+            $created[] = $requirement;
         }
 
         // Two pending applications on the Mirpur maths post
@@ -177,6 +179,7 @@ class SampleDataSeeder extends Seeder
             ['grade_level_id' => $pendingApp->requirement->grade_level_id, 'area_id' => $pendingApp->requirement->area_id,
              'budget_min' => 0, 'budget_max' => 7000, 'status' => 'closed']
         );
+        $pendingReq->subjects()->sync([$pendingReq->subject_id]);
         $pendingApp2 = Application::updateOrCreate(
             ['tuition_requirement_id' => $pendingReq->id, 'tutor_profile_id' => $imran->id],
             ['initiated_by' => 'student', 'status' => 'accepted', 'decided_at' => now()]

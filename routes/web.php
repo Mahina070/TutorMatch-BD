@@ -1,13 +1,62 @@
 <?php
 
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\Api;
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
 
 // Public site (the team's UI)
 Route::view('/', 'app');
 
-// Admin area: http://127.0.0.1:8000/admin
+/*
+|--------------------------------------------------------------------------
+| JSON API used by public/js/app.js (same site, so the normal login session
+| and CSRF token are used; no extra token package is needed)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('api')->group(function () {
+    // Anyone
+    Route::get('meta', [Api\PublicController::class, 'meta']);
+    Route::get('tutors', [Api\PublicController::class, 'tutors']);
+    Route::get('tutors/{id}', [Api\PublicController::class, 'showTutor'])->whereNumber('id');
+    Route::post('match', [Api\PublicController::class, 'match'])->middleware('throttle:120,1');
+
+    // Accounts
+    Route::get('me', [Api\AuthController::class, 'me']);
+    Route::post('register', [Api\AuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('login', [Api\AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('logout', [Api\AuthController::class, 'logout']);
+
+    // Students / parents
+    Route::middleware(EnsureRole::class . ':student')->group(function () {
+        Route::put('requirement', [Api\StudentController::class, 'saveRequirement']);
+        Route::post('tutors/{id}/request', [Api\StudentController::class, 'requestTutor'])->whereNumber('id');
+        Route::post('applications/{application}/review', [Api\ApplicationController::class, 'review'])->whereNumber('application');
+    });
+
+    // Tutors
+    Route::middleware(EnsureRole::class . ':tutor')->group(function () {
+        Route::put('profile', [Api\TutorController::class, 'updateProfile']);
+        Route::post('profile/submit', [Api\TutorController::class, 'submit']);
+        Route::get('posts', [Api\TutorController::class, 'posts']);
+        Route::get('reviews', [Api\ApplicationController::class, 'tutorReviews']);
+        Route::post('posts/{id}/apply', [Api\TutorController::class, 'apply'])->whereNumber('id');
+    });
+
+    // Both
+    Route::middleware(EnsureRole::class . ':student,tutor')->group(function () {
+        Route::get('applications', [Api\ApplicationController::class, 'index']);
+        Route::post('applications/{application}/respond', [Api\ApplicationController::class, 'respond'])->whereNumber('application');
+        Route::post('notifications/read', [Api\NotificationController::class, 'markRead']);
+    });
+});
+
+/*
+|--------------------------------------------------------------------------
+| Admin area: http://127.0.0.1:8000/admin
+|--------------------------------------------------------------------------
+*/
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('login', [Admin\AuthController::class, 'showLogin'])->name('login');
     Route::post('login', [Admin\AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');

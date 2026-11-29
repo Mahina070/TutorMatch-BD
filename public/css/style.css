@@ -40,7 +40,7 @@ button,select{font:inherit;color:inherit}
 .hero h1{font-size:clamp(2.4rem,6vw,4.3rem);max-width:14em;margin:22px auto 16px;color:var(--plum)}
 .hero h1 em{color:var(--orange);font-style:italic}
 .lead{color:var(--muted);font-size:1.15rem;max-width:34em;margin:0 auto 34px}
-.pill{background:var(--white);border:1px solid var(--line);border-radius:999px;box-shadow:0 12px 40px -12px rgba(52,24,79,.25);display:flex;align-items:center;max-width:960px;margin:auto;padding:8px 8px 8px 12px;text-align:left}
+.pill{background:var(--white);border:1px solid var(--line);border-radius:999px;box-shadow:0 12px 40px -12px rgba(52,24,79,.25);display:flex;align-items:center;max-width:1100px;margin:auto;padding:8px 8px 8px 12px;text-align:left}
 .pf{flex:1;padding:6px 20px;border-right:1px solid var(--line);min-width:0}
 .pf:nth-last-child(2){border-right:0}
 .pf label{display:block;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
@@ -214,3 +214,14 @@ footer{margin-top:64px;padding:28px 24px;border-top:1px solid var(--line);color:
 .empty .mfoot{justify-content:center}.empty .btn{flex:0 1 auto}
 .sr{position:absolute;left:-9999px}
 @media(max-width:900px){.aibox{border-radius:20px;flex-wrap:wrap}.aibox input{flex:1 1 60%}}
+
+/* ---- added for the backend-connected version ---- */
+.fld textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--white);font:inherit;resize:vertical;min-height:84px}
+.fld textarea:focus{outline:none;border-color:var(--orange)}
+.notice{background:var(--peach);border-radius:14px;padding:11px 16px;margin:10px 0 0;font-size:.93rem}
+.notice.bad{background:var(--red-bg);color:var(--red)}
+.noticebar{display:flex;flex-direction:column;align-items:flex-start;gap:0;margin-bottom:6px}
+.noticebar .btn{margin-top:8px}
+.notice-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--orange);color:white;font-size:.72rem;line-height:1}
+.iact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.alist .item{margin-bottom:10px}

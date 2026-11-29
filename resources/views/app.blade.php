@@ -29,7 +29,7 @@
     <span class="eyebrow">Home tuition across Dhaka</span>
     <h1>Find a tutor who <em>truly fits</em> your child.</h1>
     <p class="lead">Browse verified tutors, post your requirement, and let smart matching show you the best fits with clear reasons.</p>
-    <form class="aibox" id="ai-home" data-ai><span class="spark" aria-hidden="true">✦</span><input name="q" aria-label="Describe the tutor you need" placeholder="Try: Class 8 maths tutor in Mirpur, evening, under 5000" autocomplete="off"><button class="btn primary" type="submit">Ask AI</button></form>
+    <form class="aibox" id="ai-home" data-ai><span class="spark" aria-hidden="true">✦</span><input name="q" aria-label="Describe the tutor you need" placeholder="Try: Class 8 maths tutor in Mirpur, evening, under 5000, online" autocomplete="off"><button class="btn primary" type="submit">Ask AI</button></form>
     <p class="aihint">or choose the filters yourself</p>
     <form class="pill" id="search-form">
       <div class="pf"><label for="s1">Subject</label><select id="s1" name="subject"></select></div>
@@ -37,6 +37,7 @@
       <div class="pf"><label for="s3">Area</label><select id="s3" name="area"></select></div>
       <div class="pf"><label for="s4">Budget</label><select id="s4" name="budget"></select></div>
       <div class="pf"><label for="s5">Time</label><select id="s5" name="time"></select></div>
+      <div class="pf"><label for="s6">Teaching mode</label><select id="s6" name="mode"></select></div>
       <button class="btn primary" type="submit">Search tutors</button>
     </form>
     <div class="chips" aria-label="Popular searches"><button type="button" class="chip" data-s="Mathematics" data-c="Class 8">Class 8 Maths</button><button type="button" class="chip" data-s="Chemistry" data-c="HSC">HSC Chemistry</button><button type="button" class="chip" data-s="English" data-a="Dhanmondi">English in Dhanmondi</button><button type="button" class="chip" data-s="Physics" data-a="Uttara">Physics in Uttara</button></div>
@@ -68,7 +69,7 @@
 <div id="matches" class="view"><div class="page">
   <h1>Best matches for your requirement</h1>
   <p class="sub">Suggestions only. No request is sent until you choose.</p>
-  <nav class="tabs" aria-label="Student menu"><a href="#matches">Dashboard</a><a href="#matches">My Requirements</a><a href="#home">Find Tutors</a><a class="on" href="#matches" aria-current="page">AI Matches</a><a href="#matches">Applications</a><a href="#matches">Reviews</a><a href="#matches">Account</a></nav>
+  <nav class="tabs" aria-label="Student menu"><a href="#matches">Dashboard</a><a href="#matches" data-requirement>My Requirements</a><a href="#home">Find Tutors</a><a class="on" href="#matches" aria-current="page">AI Matches</a><a href="#matches" data-apps>Applications</a><a href="#matches" data-notification-menu>Notifications <span id="student-notification-count" class="notice-count" hidden></span></a><a href="#matches">Account</a></nav>
   <div class="mgrid">
     <aside class="panel">
       <h3>Your requirement</h3>
@@ -87,25 +88,27 @@
 
 <!-- TUTOR -->
 <div id="tutor" class="view"><div class="page">
-  <h1>Welcome back, <span id="wname">Rafiq</span></h1>
-  <nav class="tabs" aria-label="Tutor menu"><a class="on" href="#tutor" aria-current="page">Dashboard</a><a href="#tutor">My Profile</a><a href="#tutor">Tuition Posts</a><a href="#tutor">My Applications</a><a href="#tutor">Notifications</a><a href="#tutor">Ratings &amp; Reviews</a></nav>
+  <h1>Welcome back, <span id="wname"></span></h1>
+  <nav class="tabs" aria-label="Tutor menu"><a class="on" href="#tutor" aria-current="page">Dashboard</a><a href="#tutor" data-tutor-section="profile">My Profile</a><a href="#tutor" data-tutor-section="posts">Tuition Posts</a><a href="#tutor" data-tutor-section="applications">My Applications</a><a href="#tutor" data-tutor-section="notifications" data-notification-menu>Notifications <span id="tutor-notification-count" class="notice-count" hidden></span></a></nav>
   <div class="stats">
     <div class="stat"><b id="st-m">0</b><span>Matching posts</span></div>
     <div class="stat"><b id="st-a">0</b><span>Applications</span></div>
-    <div class="stat"><b>100%</b><span>Profile complete</span></div>
+    <div class="stat"><b id="st-c">0%</b><span>Profile complete</span></div>
   </div>
   <div class="verify">
     <div class="vh"><h2>Profile verification</h2><span class="badge b-wait" id="vb">Not submitted</span></div>
-    <div class="bar"><i id="bar" style="width:100%"></i></div>
+    <div class="bar"><i id="bar" style="width:0%"></i></div>
     <div class="vsteps"><span>Contact and phone</span><span>Subjects, classes and areas</span><span>Fee and availability</span></div>
     <div class="actions"><button class="btn dark" id="edit-profile">Edit my profile</button><button class="btn primary" id="sub">Submit for verification</button></div>
   </div>
   <div class="tabs" role="tablist" style="margin-top:34px">
     <button class="on" role="tab" data-pane="p1">Matching tuition posts</button>
     <button role="tab" data-pane="p2">My applications</button>
+    <button role="tab" data-pane="p3">Reviews</button>
   </div>
   <div id="p1" class="pane on list"></div>
   <div id="p2" class="pane list"></div>
+  <div id="p3" class="pane list"></div>
 </div></div>
 
 <div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle"><button class="mclose" aria-label="Close">×</button><div id="mcontent"></div></div></div>

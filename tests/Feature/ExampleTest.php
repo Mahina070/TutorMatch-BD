@@ -18,4 +18,19 @@ class ExampleTest extends TestCase
             ->assertSee('TutorMatch BD')
             ->assertSee('Browse verified tutors');
     }
+
+    public function test_student_and_tutor_menus_offer_notifications_and_tutor_review_dashboard(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('id="s6"', false)
+            ->assertSee('data-requirement', false)
+            ->assertSee('student-notification-count')
+            ->assertSee('tutor-notification-count')
+            ->assertSee('data-notification-menu', false)
+            ->assertSee('data-pane="p3"', false)
+            ->assertDontSee('id="notices"', false)
+            ->assertDontSee('id="notices2"', false)
+            ->assertDontSee('>Reviews</a>', false);
+    }
 }

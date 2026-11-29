@@ -20,7 +20,7 @@ class MatchingService
      */
     public function rank(TuitionRequirement $req, bool $onlyWithinBudget = true): Collection
     {
-        $req->loadMissing(['subject', 'gradeLevel', 'area.neighbors']);
+        $req->loadMissing(['subjects', 'gradeLevel', 'area.neighbors']);
 
         $tutors = TutorProfile::approved()
             ->with(['user', 'subjects', 'gradeLevels', 'areas'])
@@ -41,14 +41,24 @@ class MatchingService
     /** Returns null when the tutor does not teach the subject at all. */
     public function score(TutorProfile $tutor, TuitionRequirement $req): ?array
     {
-        $req->loadMissing(['subject', 'gradeLevel', 'area.neighbors']);
+        $req->loadMissing(['subjects', 'gradeLevel', 'area.neighbors']);
 
-        // 1. Subject (30): required
-        if (! $tutor->subjects->contains('id', $req->subject_id)) {
+        // 1. Subject (30): score tutors by how many requested subjects they teach.
+        $requiredSubjects = $req->subjects;
+        $matchedSubjects = $requiredSubjects->filter(
+            fn ($subject) => $tutor->subjects->contains('id', $subject->id)
+        )->values();
+        if ($requiredSubjects->isEmpty() || $matchedSubjects->isEmpty()) {
             return null;
         }
-        $score = 30;
-        $why = [["Teaches {$req->subject->name}", true]];
+        $score = (int) round(30 * $matchedSubjects->count() / $requiredSubjects->count());
+        $why = [['Teaches ' . $matchedSubjects->pluck('name')->implode(', '), true]];
+        $missingSubjects = $requiredSubjects->reject(
+            fn ($subject) => $matchedSubjects->contains('id', $subject->id)
+        );
+        if ($missingSubjects->isNotEmpty()) {
+            $why[] = ['Does not teach ' . $missingSubjects->pluck('name')->implode(', '), false];
+        }
 
         // 2. Class / grade (20)
         if ($tutor->gradeLevels->contains('id', $req->grade_level_id)) {
