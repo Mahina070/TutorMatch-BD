@@ -1,0 +1,19 @@
+TutorMatch BD - UI drop-in for Laravel (demo mode, same look as your team's version)
+
+Copy these into your Laravel project (C:\Projects\tutormatch-bd), keeping the folders:
+  resources/views/app.blade.php   -> resources\views\app.blade.php
+  public/css/style.css            -> public\css\style.css
+  public/js/app.js                -> public\js\app.js
+
+Then open routes/web.php and replace its contents with:
+
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::view('/', 'app');
+
+Run:  php artisan serve    and open http://127.0.0.1:8000
+
+Change made vs. the original: the Matches page right-hand column is now wrapped in
+<div class="mmain"> so "3 tutors found" and the results line up correctly.
