@@ -12,6 +12,7 @@
     <a class="brand" href="{{ route('admin.dashboard') }}">TutorMatch BD <small>Admin</small></a>
     <nav>
       <a href="{{ route('admin.dashboard') }}" @class(['on' => request()->routeIs('admin.dashboard')])>Dashboard</a>
+      <a href="{{ route('admin.verifications.index') }}" @class(['on' => request()->routeIs('admin.verifications.*')])>Account documents</a>
       <a href="{{ route('admin.tutors.index') }}" @class(['on' => request()->routeIs('admin.tutors.*')])>Verification</a>
       <a href="{{ route('admin.users.index') }}" @class(['on' => request()->routeIs('admin.users.*')])>Users</a>
       <a href="{{ route('admin.posts.index') }}" @class(['on' => request()->routeIs('admin.posts.*')])>Posts</a>

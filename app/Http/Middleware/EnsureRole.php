@@ -21,6 +21,10 @@ class EnsureRole
             Auth::logout();
             return response()->json(['message' => 'This account has been suspended.'], 403);
         }
+        if (! $user->isVerified()) {
+            Auth::logout();
+            return response()->json(['message' => 'Your account is awaiting document verification by an administrator.'], 403);
+        }
         if ($roles && ! in_array($user->role, $roles, true)) {
             return response()->json(['message' => 'This action is not available for your account type.'], 403);
         }

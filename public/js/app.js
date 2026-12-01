@@ -19,10 +19,11 @@ const setCsrf = t => { csrf = t; if (csrfMeta) csrfMeta.content = t; };
 async function api(method, url, body){
   let res;
   try {
+    const isFormData = body instanceof FormData;
     res = await fetch("/api" + url, {
       method, credentials: "same-origin",
-      headers: {"Accept":"application/json","Content-Type":"application/json","X-CSRF-TOKEN":csrf,"X-Requested-With":"XMLHttpRequest"},
-      body: body === undefined ? undefined : JSON.stringify(body)
+      headers: {"Accept":"application/json",...(isFormData ? {} : {"Content-Type":"application/json"}),"X-CSRF-TOKEN":csrf,"X-Requested-With":"XMLHttpRequest"},
+      body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body)
     });
   } catch (e) {
     throw Object.assign(new Error("Cannot reach the server. Is php artisan serve running?"), {status:0});
@@ -308,7 +309,14 @@ const tutorFields = (p={}) =>
   fld("Education", `<input name="education" maxlength="255" value="${esc(p.education||"")}" placeholder="e.g. B.Sc. in Mathematics, University of Dhaka">`) +
   fld("Short bio", `<textarea name="bio" maxlength="500" rows="3" placeholder="How do you teach? What makes you a good tutor?">${esc(p.bio||"")}</textarea>`) +
   fld("Available times", chk("times",TIMES,p.times));
-const studentFields = (p={}) => fld("Your area", `<select name="area">${opts(AREAS,p.area)}</select>`) + fld("Preferred study time", chk("times",TIMES,p.times));
+const studentFields = (p={}) => fld("Your area", `<select name="area">${opts(AREAS,p.area)}</select>`) + fld("Preferred study time", chk("times",TIMES,p.times)) +
+  fld("National ID (NID)", '<input name="nid_document" type="file" accept=".pdf,.jpg,.jpeg,.png" required>') +
+  fld("Birth Certificate", '<input name="birth_certificate_document" type="file" accept=".pdf,.jpg,.jpeg,.png" required>');
+const verificationDocumentFields = () =>
+  fld("Academic document", '<select name="academic_document_type" required><option value="" selected disabled>Choose document type</option><option value="admission_slip">Admission Slip</option><option value="university_id_card">University ID Card</option><option value="academic_certificate">Academic Certificate</option></select>') +
+  fld("Upload academic document", '<input name="academic_document" type="file" accept=".pdf,.jpg,.jpeg,.png" required>') +
+  fld("Identity document", '<select name="identity_document_type" required><option value="" selected disabled>Choose document type</option><option value="nid">National ID (NID)</option><option value="passport">Passport</option><option value="birth_certificate">Birth Certificate</option></select>') +
+  fld("Upload identity document", '<input name="identity_document" type="file" accept=".pdf,.jpg,.jpeg,.png" required>');
 
 function authHTML(mode, role="student", msg=""){
   const reg = mode === "register";
@@ -321,11 +329,11 @@ function authHTML(mode, role="student", msg=""){
       ${fld("Full name",'<input name="name" autocomplete="name">')}` : ""}
       ${fld("Email",'<input name="email" type="email" autocomplete="email">')}
       ${fld("Password (at least 8 characters)",`<input name="password" type="password" autocomplete="${reg?"new-password":"current-password"}">`)}
-      ${reg ? fld("Phone number",'<input name="phone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel">') + `<div id="role-fields">${role==="tutor" ? tutorFields() : studentFields()}</div>` : ""}
+      ${reg ? fld("Phone number",'<input name="phone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel">') + `<div id="role-fields">${role==="tutor" ? tutorFields() + verificationDocumentFields() : studentFields()}</div>` : ""}
       <div class="err" id="auth-err"></div>
       <button class="btn primary" type="submit">${reg ? "Create account" : "Log in"}</button>
     </form>
-    ${reg ? '<p class="note">Tutor profiles are checked by our team before they appear publicly.</p>' : ""}`;
+    ${reg ? '<p class="note">Upload clear PDF or image copies (up to 5 MB each). Your account can be used after an administrator verifies your documents.</p>' : ""}`;
 }
 const openAuth = (mode, role, msg) => openModal(authHTML(mode, role, msg));
 
@@ -469,7 +477,7 @@ document.addEventListener("click", async e => {
   if ((el = t.closest("button[data-role]"))) {
     const f = $("auth-form"); f.dataset.role = el.dataset.role;
     f.querySelectorAll("button[data-role]").forEach(b => b.classList.toggle("on", b === el));
-    $("role-fields").innerHTML = el.dataset.role === "tutor" ? tutorFields() : studentFields(); return;
+    $("role-fields").innerHTML = el.dataset.role === "tutor" ? tutorFields() + verificationDocumentFields() : studentFields(); return;
   }
   if ((el = t.closest("[data-auth]"))) return openAuth(el.dataset.auth, "student");
   if ((el = t.closest("[data-join]"))) {
@@ -630,11 +638,37 @@ document.addEventListener("submit", async e => {
       if (!phoneOk(fd.get("phone") || "")) return err.textContent = "Enter a valid phone number, like 01712345678.";
       if (role === "tutor") { const te = tutorErr(fd); if (te) return err.textContent = te; }
       else if (!fd.getAll("times").length) return err.textContent = "Choose at least one preferred study time.";
-      body = {...body, role, name, phone:fd.get("phone").trim(), ...(role === "tutor" ? tutorData(fd) : {area:fd.get("area"), times:fd.getAll("times")})};
+      const requiredFiles = role === "tutor"
+        ? ["academic_document", "identity_document"]
+        : ["nid_document", "birth_certificate_document"];
+      if (requiredFiles.some(field => !fd.get(field)?.size)) return err.textContent = "Upload all required verification documents.";
+      const registration = new FormData();
+      for (const [key, value] of Object.entries({role, name, email, password:pass, phone:fd.get("phone").trim()})) registration.append(key, value);
+      if (role === "tutor") {
+        const tutor = tutorData(fd);
+        for (const key of ["subjects", "classes", "areas", "times", "modes"]) {
+          for (const value of tutor[key]) registration.append(`${key}[]`, value);
+        }
+        for (const key of ["fee", "experience", "education", "bio"]) registration.append(key, tutor[key]);
+        registration.append("academic_document_type", fd.get("academic_document_type"));
+        registration.append("academic_document", fd.get("academic_document"));
+        registration.append("identity_document_type", fd.get("identity_document_type"));
+        registration.append("identity_document", fd.get("identity_document"));
+      } else {
+        registration.append("area", fd.get("area"));
+        for (const value of fd.getAll("times")) registration.append("times[]", value);
+        registration.append("nid_document", fd.get("nid_document"));
+        registration.append("birth_certificate_document", fd.get("birth_certificate_document"));
+      }
+      body = registration;
     }
     const btn = f.querySelector("button[type=submit]"); btn.disabled = true;
     try {
-      user = (await api("POST", reg ? "/register" : "/login", body)).user;
+      const result = await api("POST", reg ? "/register" : "/login", body);
+      if (reg && !result.user) {
+        closeModal(); toast(result.message); return;
+      }
+      user = result.user;
       await afterLogin(); closeModal(); toast(`Welcome, ${user.name.split(" ")[0]}!`);
       if (pending) { const run = pending; pending = null; run(); } else location.hash = home();
       route();

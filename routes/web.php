@@ -65,6 +65,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
 
+        Route::get('verifications', [Admin\AccountVerificationController::class, 'index'])->name('verifications.index');
+        Route::get('verifications/{verification}', [Admin\AccountVerificationController::class, 'show'])->name('verifications.show');
+        Route::get('verifications/{verification}/documents/{document}', [Admin\AccountVerificationController::class, 'document'])->name('verifications.document');
+        Route::post('verifications/{verification}/approve', [Admin\AccountVerificationController::class, 'approve'])->name('verifications.approve');
+
         Route::get('tutors', [Admin\TutorController::class, 'index'])->name('tutors.index');
         Route::get('tutors/{profile}', [Admin\TutorController::class, 'show'])->name('tutors.show');
         Route::post('tutors/{profile}/approve', [Admin\TutorController::class, 'approve'])->name('tutors.approve');

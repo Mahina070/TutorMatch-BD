@@ -55,4 +55,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(UserNotification::class);
     }
+
+    public function verification(): HasOne
+    {
+        return $this->hasOne(UserVerification::class);
+    }
+
+    public function isVerified(): bool
+    {
+        return ! $this->verification || $this->verification->status === 'approved';
+    }
 }
