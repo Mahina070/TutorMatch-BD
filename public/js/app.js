@@ -108,6 +108,10 @@ async function refreshMe(){
     else if (user) { user = null; renderUser(); toast("You were logged out."); }
   } catch (e) {}
 }
+setInterval(refreshMe, 15 * 60 * 1000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") refreshMe();
+});
 async function loadTutors(){
   try { TUTORS = (await api("GET", "/tutors")).tutors; } catch (e) { TUTORS = []; toast(e.message); }
 }
